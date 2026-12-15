@@ -1,5 +1,6 @@
 ActiveAdmin.register Order do
-  actions :index, :show
+  permit_params :status
+  actions :index, :show, :edit, :update
 
   index do
     id_column
@@ -9,11 +10,12 @@ ActiveAdmin.register Order do
     column :total do |order|
       number_to_currency(order.total)
     end
+    column :stripe_payment_id
     column :created_at
     actions
   end
 
-  filter :status
+  filter :status, as: :select, collection: Order::STATUSES
   filter :created_at
 
   show do
@@ -29,6 +31,9 @@ ActiveAdmin.register Order do
       row :pst_amount
       row :hst_amount
       row :total
+      row :stripe_customer_id
+      row :stripe_payment_id
+      row :stripe_session_id
     end
 
     panel "Products in this order" do
@@ -38,5 +43,13 @@ ActiveAdmin.register Order do
         column :unit_price
       end
     end
+  end
+
+  form do |f|
+    f.semantic_errors
+    f.inputs "Order Status" do
+      f.input :status, as: :select, collection: Order::STATUSES, include_blank: false
+    end
+    f.actions
   end
 end

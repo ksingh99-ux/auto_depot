@@ -28,4 +28,11 @@
            hst_rate: @order.hst_rate, hst: @order.hst_amount,
            total: @order.total %>
 
+<% if @order.status == "new" %>
+  <p class="flash flash-alert">This order is not paid yet.</p>
+  <%= button_to "Pay now", pay_order_path(@order), class: "btn", form: { data: { turbo: false } } %>
+<% else %>
+  <p class="flash flash-notice">Paid with Stripe. Payment ID: <%= @order.stripe_payment_id %></p>
+<% end %>
+
 <%= link_to "Continue shopping", root_path, class: "btn" %>
