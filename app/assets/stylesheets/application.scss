@@ -541,3 +541,17 @@ button.btn {
     border-bottom: none;
   }
 }
+
+// ===== Order history =====
+.order-history {
+  margin-bottom: $spacing * 2.5;
+  padding-bottom: $spacing * 1.5;
+  border-bottom: 1px solid $border;
+
+  h2 a {
+    color: $text;
+    text-decoration: none;
+
+    &:hover { color: $red; }
+  }
+}
