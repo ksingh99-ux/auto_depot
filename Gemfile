@@ -66,3 +66,7 @@ gem "devise", "~> 5.0"
 gem "sassc-rails", "~> 2.1"
 
 gem "kaminari", "~> 1.3"
+
+gem "stripe", "~> 21.1"
+
+gem "dotenv-rails", "~> 3.2", :groups => [:development, :test]

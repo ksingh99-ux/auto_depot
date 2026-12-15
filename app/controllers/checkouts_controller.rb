@@ -26,21 +26,34 @@ class CheckoutsController < ApplicationController
     @totals = CartTotals.new(session[:cart], current_customer.province)
   end
 
-  # Step 3: save the order and its items
+  # Step 3: save the order, then send the customer to Stripe to pay
   def create
     return redirect_to(checkout_path, alert: "Please enter your address first.") unless address_complete?
 
     order = build_order(CartTotals.new(session[:cart], current_customer.province))
 
-    if order.save
-      session.delete(:cart)
-      redirect_to order_path(order), notice: "Thank you! Your order has been placed."
-    else
+    unless order.save
       redirect_to checkout_review_path, alert: "Sorry, your order could not be placed."
+      return
     end
+
+    session.delete(:cart)
+    pay_with_stripe(order)
   end
 
   private
+
+  def pay_with_stripe(order)
+    stripe_session = StripeCheckout.create_session(
+      order,
+      success_url: "#{payment_success_order_url(order)}?session_id={CHECKOUT_SESSION_ID}",
+      cancel_url: payment_cancel_order_url(order)
+    )
+    order.update(stripe_session_id: stripe_session.id)
+    redirect_to stripe_session.url, allow_other_host: true
+  rescue Stripe::StripeError => e
+    redirect_to order_path(order), alert: "Order saved, but payment could not start: #{e.message}"
+  end
 
   def require_cart_items
     redirect_to cart_path, alert: "Your cart is empty." if session[:cart].blank?

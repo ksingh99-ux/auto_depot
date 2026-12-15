@@ -28,4 +28,4 @@
            hst_rate: @totals.province.hst_rate, hst: @totals.hst,
            total: @totals.total %>
 
-<%= button_to "Place order", place_order_path, class: "btn" %>
+<%= button_to "Place order and pay", place_order_path, class: "btn", form: { data: { turbo: false } } %>
