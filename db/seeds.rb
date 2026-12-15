@@ -102,3 +102,4 @@ end
 
 puts "Created #{Page.count} pages."
 load Rails.root.join("db/seeds/provinces.rb")
+load Rails.root.join("db/seeds/images.rb")
