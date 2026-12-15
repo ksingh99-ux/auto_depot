@@ -1,0 +1,39 @@
+<%= render "shared/breadcrumbs", crumbs: [["Home", root_path], ["My Orders", nil]] %>
+
+<h1>My Orders</h1>
+
+<% if @orders.any? %>
+  <% @orders.each do |order| %>
+    <section class="order-history">
+      <div class="section-title">
+        <h2><%= link_to "Order ##{order.id}", order_path(order) %></h2>
+        <span><%= order.created_at.strftime("%B %-d, %Y") %> · <%= order.status.capitalize %></span>
+      </div>
+
+      <table class="cart-table">
+        <thead>
+          <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          <% order.order_items.each do |item| %>
+            <tr>
+              <td><%= item.product.name %></td>
+              <td><%= number_to_currency(item.unit_price) %></td>
+              <td><%= item.quantity %></td>
+              <td><%= number_to_currency(item.line_total) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <%= render "orders/tax_summary",
+                 subtotal: order.subtotal,
+                 gst_rate: order.gst_rate, gst: order.gst_amount,
+                 pst_rate: order.pst_rate, pst: order.pst_amount,
+                 hst_rate: order.hst_rate, hst: order.hst_amount,
+                 total: order.total %>
+    </section>
+  <% end %>
+<% else %>
+  <p class="empty">You haven't placed any orders yet. <%= link_to "Start shopping", root_path %></p>
+<% end %>
